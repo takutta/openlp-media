@@ -21,6 +21,7 @@
 """
 Test the presentation folder plugin's media item
 """
+import os
 import shutil
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -28,10 +29,13 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from openlp.core.common.actions import ActionList
+from openlp.core.common.i18n import UiStrings
 from openlp.core.common.registry import Registry
 from openlp.core.display.screens import ScreenList
 from openlp.core.lib import ServiceItemContext
 from openlp.core.lib.serviceitem import ItemCapabilities, ServiceItem
+from openlp.core.ui.icons import UiIcons
+from openlp.plugins.filesystem_library import translations
 from openlp.plugins.presentation_folder.lib.mediaitem import PresentationFolderMediaItem
 from openlp.plugins.presentations.lib.pdfcontroller import PdfController
 from openlp.plugins.presentations.lib.presentationcontroller import PresentationDocument
@@ -313,9 +317,56 @@ def test_remote_signals_follow_plugin_name(media_item):
     assert hasattr(media_item, 'presentation_folder_add_to_service')
 
 
-def test_loading_the_library_opens_no_presentations(media_item):
-    """Reloading the library neither opens nor hashes the presentations, it only looks for icons made before"""
-    with patch.object(media_item.controllers['Fake'], 'add_document') as add_document:
+def test_saved_icon_is_used_only_while_it_matches_the_file(media_item, presentation_root, controllers):
+    """Reloading shows the icon saved earlier, but not after the file has been replaced, even by an older one"""
+    # GIVEN: A presentation whose icon was made when it was opened
+    file_path = presentation_root / 'Sunday' / 'sermon.odp'
+    media_item.generate_slide_data(ServiceItem(media_item.plugin), item=find_item(media_item, file_path))
+    plain = UiIcons().presentation.cacheKey()
+
+    # WHEN: The library is loaded from disk again
+    with patch.object(controllers['Fake'], 'add_document') as add_document:
         media_item.reload()
 
+    # THEN: The saved icon is shown without opening the presentation
+    assert find_item(media_item, file_path).icon(0).cacheKey() != plain
     add_document.assert_not_called()
+
+    # WHEN: The file is changed after the icon was made
+    mtime = file_path.stat().st_mtime_ns
+    os.utime(file_path, ns=(mtime + 3600 * 10 ** 9, mtime + 3600 * 10 ** 9))
+
+    # THEN: The stale icon is not used
+    assert media_item._get_icon(file_path).cacheKey() == plain
+
+    # WHEN: The file is replaced by one modified earlier than the icon
+    old = mtime - 3600 * 10 ** 9
+    file_path.write_bytes(b'another odp')
+    os.utime(file_path, ns=(old, old))
+
+    # THEN: The stale icon is not used
+    assert media_item._get_icon(file_path).cacheKey() == plain
+
+
+class FinnishTranslator(QtCore.QTranslator):
+    """Stands in for the compiled fi.qm of the shared library code"""
+    def translate(self, context, source_text, disambiguation=None, n=-1):
+        return {('OpenLP.Ui', 'Add folder'): 'Lisää kansio',
+                ('OpenLP.Ui', 'Add folder.'): 'Lisää kansio.'}.get((context, source_text), '')
+
+
+def test_add_folder_is_translated_by_the_library_translation(media_item):
+    """The shared OpenLP strings the library uses pick up the plugin's translation, installed after OpenLP's"""
+    translator = FinnishTranslator()
+    with patch.object(translations, '_translators', {}), \
+            patch.object(translations.QtCore, 'QTranslator', return_value=translator), \
+            patch.object(translator, 'load', return_value=True), \
+            patch.object(translations.LanguageManager, 'get_language', return_value='fi'):
+        translations.install_translator(Path('/plugin/i18n'))
+    try:
+        media_item.retranslate_ui()
+        assert media_item.add_folder_action.text() == 'Lisää kansio'
+        assert media_item.add_folder_action.toolTip() == 'Lisää kansio.'
+    finally:
+        QtCore.QCoreApplication.removeTranslator(translator)
+        UiStrings().__init__()

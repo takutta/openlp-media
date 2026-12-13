@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Dict
 
 
-from openlp.core.common.i18n import LanguageManager
+from openlp.core.common.i18n import LanguageManager, UiStrings
 from .compat import QtCore
 
 
@@ -64,5 +64,7 @@ def install_translator(translations_path: Path) -> bool:
         return False
     application.installTranslator(translator)
     _translators[translations_path] = translator
+    # OpenLP translated its shared UiStrings at startup, before this translator existed
+    UiStrings().__init__()
     log.info(f'Translation "{language}" loaded from {translations_path}')
     return True

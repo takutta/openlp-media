@@ -10,8 +10,9 @@ directly, with no database in between.
 | Presentation Folder | PDF, LibreOffice and PowerPoint files | Presentations |
 | Song Folder | [OpenLyrics](https://docs.openlyrics.org) song files (`*.xml`) | Songs |
 
-They run on OpenLP 3.1.7 and later, including the coming OpenLP 4. OpenLP itself is not changed: the plugins are
-installed next to it as community plugins, and the original plugins stay as they are.
+They run on OpenLP 3.1.7 and later, including the coming OpenLP 4. OpenLP's own files are not changed: the plugins
+are added next to them (or into the community plugin folder from the zip), and the original plugins stay as they
+are.
 
 ## The problem
 
@@ -53,9 +54,13 @@ Download the latest release from the [Releases](https://github.com/takutta/openl
 Both files come with an install guide in English (`INSTALL.txt`) and Finnish (`ASENNUSOHJE.txt`).
 The installer asks for the language first.
 
-**Windows installer:** close OpenLP and run `openlp-folder-plugins-<version>-setup.exe`. It needs no
-administrator rights. Windows may warn that the installer is not signed: choose "More info" and "Run anyway".
-You can uninstall the plugins in Windows Settings under Apps.
+**Windows installer:** close OpenLP and run `openlp-folder-plugins-<version>-setup.exe`. Choose the folder of
+OpenLP: a portable OpenLP (the folder with `OpenLPPortable.exe`) or an installed one (the folder with `OpenLP.exe`,
+usually `C:\Program Files\OpenLP`). The plugins are installed inside that OpenLP, so a portable OpenLP can be moved
+with them. An OpenLP in Program Files needs administrator rights: choose "Install for all users" when the installer
+asks. Windows may warn that the installer is not signed: choose "More info" and "Run anyway".
+Run the installer again after updating OpenLP, and uninstall the plugins (Windows Settings, Apps) before
+uninstalling OpenLP. The install guide tells how to remove them from a portable OpenLP that has been moved.
 
 **Zip, any system:** close OpenLP and copy the five folders in the `plugins` folder of the zip into OpenLP's
 community plugin folder. Create the folder if it doesn't exist.
@@ -66,7 +71,9 @@ community plugin folder. Create the folder if it doesn't exist.
 | Linux | `~/.local/share/openlp/contrib/plugins` |
 | macOS | `~/Library/Application Support/openlp/Data/contrib/plugins` |
 
-OpenLP looks for community plugins in this folder even when it runs in portable mode.
+OpenLP looks for community plugins in this folder even when it runs in portable mode. On Windows, use either the
+installer or the zip, not both, or OpenLP loads the plugins twice (the installer removes a zip copy of the user who
+runs it).
 
 **Then, in OpenLP:**
 

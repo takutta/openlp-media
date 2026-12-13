@@ -22,7 +22,7 @@
 Test the presentation folder plugin
 """
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from openlp.core.common.enum import PluginStatus
 from openlp.core.common.registry import Registry
@@ -65,6 +65,44 @@ def test_plugin_adds_its_own_default_settings(state, settings, temp_folder):
 
     assert Settings.__default_settings__['presentation_folder/status'] == PluginStatus.Inactive
     assert plugin.status == PluginStatus.Inactive
+
+
+def test_powerpoint_is_checked_once_and_gets_its_com_name(state, settings, temp_folder):
+    """PowerPoint is checked only by the Presentation plugin, and the COM name its check finds is used to start it"""
+    with patch('openlp.plugins.presentation_folder.presentation_folder_plugin.AppLocation.get_section_data_path',
+               side_effect=lambda section: Path(temp_folder) / section):
+        plugin = PresentationFolderPlugin()
+        other = MagicMock(com_obj_name=None)
+        other.is_available.side_effect = lambda: setattr(other, 'com_obj_name', 'PowerPoint.Application') or True
+        presentations = MagicMock(controllers={'Powerpoint': other})
+        controller = MagicMock(com_obj_name=None)
+        controller.name = 'Powerpoint'
+        with patch('openlp.plugins.presentation_folder.presentation_folder_plugin.PluginManager.get_plugin_by_name',
+                   return_value=presentations):
+            plugin.register_controller(controller)
+
+    assert controller.check_available() is True
+    assert controller.com_obj_name == 'PowerPoint.Application'
+    other.is_available.assert_called_once_with()
+
+
+def test_initialise_does_not_start_powerpoint(state, settings, temp_folder):
+    """PowerPoint is started when a presentation is opened, not when OpenLP starts"""
+    with patch('openlp.plugins.presentation_folder.presentation_folder_plugin.AppLocation.get_section_data_path',
+               side_effect=lambda section: Path(temp_folder) / section):
+        plugin = PresentationFolderPlugin()
+    powerpoint = MagicMock()
+    powerpoint.name = 'Powerpoint'
+    impress = MagicMock()
+    impress.name = 'Impress'
+    plugin.controllers = {'Powerpoint': powerpoint, 'Impress': impress}
+    plugin.media_item = MagicMock()
+
+    with patch('openlp.core.lib.plugin.Plugin.initialise'):
+        plugin.initialise()
+
+    powerpoint.start_process.assert_not_called()
+    impress.start_process.assert_called_once_with()
 
 
 def test_about_text():
