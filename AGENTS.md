@@ -403,11 +403,16 @@ result is checked by reading the plan.
    `tools/migrate_database.py`) and
    `openlp-folder-plugins-<version>-setup.exe`, if Inno Setup is installed (`scoop install extras/inno-setup`).
 3. The installer asks for the OpenLP folder (the portable folder with `App\OpenLP\OpenLP.exe`, or the folder of
-   `OpenLP.exe`, default `{commonpf64}\OpenLP`) and installs into it as described in "Installing and loading" above,
+   `OpenLP.exe`; the default is the first OpenLP found in `{commonpf64}\OpenLP`, `{commonpf32}\OpenLP` or the
+   `InstallLocation` of an uninstall entry named `OpenLP…`). A folder without `OpenLP.exe`, `_internal` and `plugins`
+   is "not an OpenLP folder". It installs as described in "Installing and loading" above,
    so a portable OpenLP can be moved with its plugins. It needs administrator rights only for Program Files
    (`PrivilegesRequiredOverridesAllowed=dialog`; it checks that the folder can be written). It first removes the
-   folders of the old version, also an old installation in the community folder `{userappdata}\openlp\data\contrib`
-   (OpenLP would load both), and refuses to install if OpenLP is running (a WMI query, not `tasklist | find`, because
+   folders of the old version. An old installation in the community folder `%APPDATA%\openlp\data\contrib`
+   (OpenLP would load both) and its HKCU uninstall entry are removed by `RemoveOldCopy` with `cmd.exe` run through
+   `ExecAsOriginalUser`, because after elevation as another user `{userappdata}` is the administrator's profile; if
+   the folders are still there afterwards, it tells the user which folder to delete. It refuses to install if OpenLP
+   is running (a WMI query, not `tasklist | find`, because
    Git Bash's `find` comes first in PATH). The uninstaller is in `<OpenLP folder>\folder-plugins-uninstall`, because
    OpenLP looks for plugins in the `plugins` folder. The installer asks
    for the language first (English or Finnish, the Windows language preselected). The language-dependent texts are
@@ -425,11 +430,18 @@ result is checked by reading the plan.
 - The remote API's media play/pause/stop and song transposing do not work for the folder plugins' items, because
   the core checks the plugin name (`name != 'media'`, `name != 'songs'`). Upstream could be asked for a check like
   `service_item.is_media()`.
-- LibreOffice and PowerPoint have only been tested with mock controllers and by starting OpenLP (not by showing a
-  presentation).
+- LibreOffice has only been tested with mock controllers. PowerPoint previews a `.pptx` through Presentation
+  Folder; showing it live was not tried with a real display.
+- Startup can take about a minute on a machine with PowerPoint: OpenLP builds the settings tab of the original
+  Presentations plugin even when it is inactive, and that checks PowerPoint by starting it (core code, ~60 s every
+  start on the test machine). Not worked around, because the only lever (answering the check from the registry)
+  would change the original plugin too.
+- A presentation replaced by another file of the same name shows the old slides (and gets the old icon back),
+  because `presentations/thumbnail_scheme` is only set to `sha256file` by the original Presentations plugin when it
+  is active, so the controllers' slide cache is keyed by file name. Workaround: give the new file another name.
 
 ## Next
 
-1. Try all the plugins in a real GUI, presentations also with LibreOffice and PowerPoint.
+1. Try presentations with LibreOffice, and PowerPoint live on a real display.
 2. Possibly GitHub Actions that run the tests against 3.1.7 and master and make the release files.
 3. Custom slides (`custom`) if needed, for example as text files in a folder.

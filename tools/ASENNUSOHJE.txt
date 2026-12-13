@@ -30,11 +30,31 @@ Asennus asennusohjelmalla (Windows)
    kaikille käyttäjille, kun asennusohjelma kysyy.
 4. Jatka kohdasta "Pluginien käyttöönotto".
 
-Jos päivität OpenLP:n korvaamalla sen kansion, aja asennusohjelma uudelleen.
+Asennusohjelma poistaa myös pluginien vanhan version sen käynnistäneen
+Windows-käyttäjän kansiosta %APPDATA%\openlp\data\contrib\plugins. Jos se
+ilmoittaa, että vanha versio on yhä siellä (esimerkiksi koska OpenLP:tä
+käyttää toinen Windows-käyttäjä), kirjaudu sisään käyttäjänä, joka käyttää
+OpenLP:tä, ja poista siitä kansiosta kansiot filesystem_library,
+media_folder, image_folder, presentation_folder ja song_folder (kirjoita
+polku Resurssienhallinnan osoiteriville). Muuten OpenLP lataa jokaisen
+pluginin kahdesti.
 
-Pluginit poistetaan Windowsin asetuksista: Sovellukset > Asennetut sovellukset >
+Kun päivität OpenLP:n (asennat uuden version tai korvaat portable-kansion),
+aja asennusohjelma uudelleen, koska päivitys voi poistaa pluginit.
+
+Pluginit voi poistaa Windowsin asetuksista: Sovellukset > Asennetut sovellukset >
 "OpenLP:n kansiopluginit" > Poista, tai ajamalla valitun OpenLP-kansion
-tiedosto folder-plugins-uninstall\unins000.exe.
+tiedoston folder-plugins-uninstall\unins000.exe. Jos aiot poistaa OpenLP:n,
+poista pluginit ensin.
+
+Poisto-ohjelma poistaa pluginit vain siitä kansiosta, johon ne asennettiin.
+Jos olet sen jälkeen siirtänyt tai kopioinut portable-OpenLP:n, poista sen
+pluginit käsin. Poista portable-OpenLP:n App\OpenLP-kansiosta
+  plugins\media_folder, plugins\image_folder, plugins\presentation_folder
+  ja plugins\song_folder
+  _internal\openlp\plugins\filesystem_library ja sen vierestä kansiot
+  media_folder, image_folder, presentation_folder ja song_folder
+sekä App-kansion vierestä kansio folder-plugins-uninstall.
 
 
 Asennus zip-paketista
@@ -51,7 +71,7 @@ Asennus zip-paketista
    esimerkiksi ...\contrib\plugins\song_folder.
 4. Jatka kohdasta "Pluginien käyttöönotto".
 
-Pluginit poistetaan poistamalla nämä viisi kansiota.
+Pluginit saa pois poistamalla nämä viisi kansiota.
 
 Windowsissa asennusohjelma on parempi: myös portable-OpenLP etsii pluginit
 yllä olevasta kansiosta, joten zip-paketista ne asentuvat Windowsin

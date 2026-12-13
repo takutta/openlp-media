@@ -9,6 +9,8 @@ AppName={cm:AppName}
 AppVersion={#AppVersion}
 AppPublisher=takutta
 AppPublisherURL=https://github.com/takutta/openlp-media
+VersionInfoProductName=OpenLP Folder Plugins
+VersionInfoDescription=OpenLP Folder Plugins Setup
 DefaultDirName={commonpf64}\OpenLP
 DisableDirPage=no
 DirExistsWarning=no
@@ -39,10 +41,12 @@ en.OpenLPRunning=Close OpenLP and run the installer again.
 fi.OpenLPRunning=Sulje OpenLP ja käynnistä asennus uudelleen.
 en.SelectOpenLP=Choose the folder of OpenLP: the folder of a portable OpenLP (the one with OpenLPPortable.exe) or the folder where OpenLP is installed (the one with OpenLP.exe).
 fi.SelectOpenLP=Valitse OpenLP:n kansio: siirrettävän OpenLP:n kansio (jossa on OpenLPPortable.exe) tai kansio, johon OpenLP on asennettu (jossa on OpenLP.exe).
-en.NotOpenLP=OpenLP was not found in this folder. Choose the folder with OpenLPPortable.exe or OpenLP.exe.
-fi.NotOpenLP=Kansiosta ei löytynyt OpenLP:tä. Valitse kansio, jossa on OpenLPPortable.exe tai OpenLP.exe.
+en.NotOpenLP=This is not an OpenLP folder: OpenLP 3 with its _internal and plugins folders was not found in it. Choose the folder with OpenLPPortable.exe or OpenLP.exe.
+fi.NotOpenLP=Tämä ei ole OpenLP:n kansio: siitä ei löytynyt OpenLP 3:a ja sen _internal- ja plugins-kansioita. Valitse kansio, jossa on OpenLPPortable.exe tai OpenLP.exe.
 en.NoWriteAccess=You have no permission to write to this folder. Run the installer again and choose to install for all users, or choose another folder.
-fi.NoWriteAccess=Sinulla ei ole oikeutta kirjoittaa tähän kansioon. Käynnistä asennus uudelleen ja valitse asennus kaikille käyttäjille, tai valitse toinen kansio.
+fi.NoWriteAccess=Sinulla ei ole oikeutta kirjoittaa tähän kansioon. Käynnistä asennus uudelleen ja valitse asennus kaikille käyttäjille tai valitse toinen kansio.
+en.OldCopyLeft=An earlier version of the plugins is still in the folder %1 of the Windows user who started the installer: the folders filesystem_library, media_folder, image_folder, presentation_folder and song_folder. Delete these five folders (type the path in the address bar of File Explorer), otherwise OpenLP loads every plugin twice.
+fi.OldCopyLeft=Pluginien vanha versio on yhä asennuksen käynnistäneen Windows-käyttäjän kansiossa %1: kansiot filesystem_library, media_folder, image_folder, presentation_folder ja song_folder. Poista nämä viisi kansiota (kirjoita polku Resurssienhallinnan osoiteriville), muuten OpenLP lataa jokaisen pluginin kahdesti.
 
 [InstallDelete]
 ; Remove the files of an earlier version first, so that no stale modules are left behind
@@ -55,13 +59,7 @@ Type: filesandordirs; Name: "{code:PluginDir}\media_folder"
 Type: filesandordirs; Name: "{code:PluginDir}\image_folder"
 Type: filesandordirs; Name: "{code:PluginDir}\presentation_folder"
 Type: filesandordirs; Name: "{code:PluginDir}\song_folder"
-; Versions before 0.0.1 were installed into the community plugin folder. OpenLP would load them a second time.
-Type: filesandordirs; Name: "{userappdata}\openlp\data\contrib\plugins\filesystem_library"
-Type: filesandordirs; Name: "{userappdata}\openlp\data\contrib\plugins\media_folder"
-Type: filesandordirs; Name: "{userappdata}\openlp\data\contrib\plugins\image_folder"
-Type: filesandordirs; Name: "{userappdata}\openlp\data\contrib\plugins\presentation_folder"
-Type: filesandordirs; Name: "{userappdata}\openlp\data\contrib\plugins\song_folder"
-Type: filesandordirs; Name: "{userappdata}\openlp\data\contrib\folder-plugins-uninstall"
+; An old copy in the community plugin folder is removed by RemoveOldCopy below
 
 [Files]
 ; The official build has OpenLP's own modules inside OpenLP.exe and looks for plugins by their *plugin.py files in
@@ -86,14 +84,21 @@ Type: filesandordirs; Name: "{code:PluginDir}\presentation_folder"
 Type: filesandordirs; Name: "{code:PluginDir}\song_folder"
 
 [Code]
+const
+  // Versions before 0.0.1 (and the zip) went into the community plugin folder of the user's profile. OpenLP would
+  // load them a second time. %APPDATA% is expanded by cmd.exe run as the user who started the installer.
+  OldDir = '%APPDATA%\openlp\data\contrib';
+  OldUninstallKey = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F0B3C3E-2E55-4C8B-9C0F-6D1C5E7A9B21}_is1';
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall';
+
 // The folder of OpenLP.exe: App\OpenLP in a portable OpenLP, the chosen folder itself in an installed one.
-// Only the official build (with its _internal folder) is accepted, because the files are put inside it.
+// Only the official build (with its _internal and plugins folders) is accepted, because the files are put inside it.
 function OpenLPAppDir(Folder: String): String;
 begin
   Folder := RemoveBackslashUnlessRoot(Folder);
   if FileExists(Folder + '\App\OpenLP\OpenLP.exe') then
     Folder := Folder + '\App\OpenLP';
-  if FileExists(Folder + '\OpenLP.exe') and DirExists(Folder + '\_internal') then
+  if FileExists(Folder + '\OpenLP.exe') and DirExists(Folder + '\_internal') and DirExists(Folder + '\plugins') then
     Result := Folder
   else
     Result := '';
@@ -111,12 +116,42 @@ begin
   Result := OpenLPAppDir(ExpandConstant('{app}')) + '\_internal\openlp\plugins';
 end;
 
+// The InstallLocation of an uninstall entry named OpenLP..., if it is an OpenLP folder
+function RegisteredOpenLP(RootKey: Integer): String;
+var
+  Keys: TArrayOfString;
+  Name, Location: String;
+  I: Integer;
+begin
+  Result := '';
+  if RegGetSubkeyNames(RootKey, UninstallKey, Keys) then
+    for I := 0 to GetArrayLength(Keys) - 1 do
+      if RegQueryStringValue(RootKey, UninstallKey + '\' + Keys[I], 'DisplayName', Name) and (Pos('OpenLP', Name) = 1)
+         and RegQueryStringValue(RootKey, UninstallKey + '\' + Keys[I], 'InstallLocation', Location)
+         and (OpenLPAppDir(Location) <> '') then begin
+        Result := Location;
+        exit;
+      end;
+end;
+
+function FoundOpenLP(): String;
+begin
+  Result := ExpandConstant('{commonpf64}\OpenLP');
+  if OpenLPAppDir(Result) <> '' then exit;
+  Result := ExpandConstant('{commonpf32}\OpenLP');
+  if OpenLPAppDir(Result) <> '' then exit;
+  Result := RegisteredOpenLP(HKLM64);
+  if Result = '' then Result := RegisteredOpenLP(HKLM32);
+  if Result = '' then Result := RegisteredOpenLP(HKCU);
+  if Result = '' then Result := ExpandConstant('{commonpf64}\OpenLP');
+end;
+
 procedure InitializeWizard();
 begin
   WizardForm.SelectDirLabel.Caption := CustomMessage('SelectOpenLP');
   // Earlier versions remembered the community plugin folder, which is not an OpenLP folder
   if OpenLPAppDir(WizardForm.DirEdit.Text) = '' then
-    WizardForm.DirEdit.Text := ExpandConstant('{commonpf64}\OpenLP');
+    WizardForm.DirEdit.Text := FoundOpenLP();
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -161,4 +196,44 @@ begin
     Result := CustomMessage('OpenLPRunning')
   else
     Result := '';
+end;
+
+// ' & ' + Template for each folder of the old copy, with <name> replaced by the folder name
+function ForEachOldFolder(Template: String): String;
+var
+  Names, Item: String;
+  P: Integer;
+begin
+  Result := '';
+  Names := 'filesystem_library media_folder image_folder presentation_folder song_folder ';
+  while Names <> '' do begin
+    P := Pos(' ', Names);
+    Item := Template;
+    StringChangeEx(Item, '<name>', Copy(Names, 1, P - 1), True);
+    Result := Result + ' & ' + Item;
+    Delete(Names, 1, P);
+  end;
+end;
+
+// Removes the old copy and its Windows Apps entry from the profile of the user who started the installer, not
+// from {userappdata}, which is the administrator's profile when the installer was elevated as another user.
+// A failure is reported with the folder to delete by hand.
+procedure RemoveOldCopy();
+var
+  Cmd: String;
+  ResultCode: Integer;
+begin
+  Cmd := 'if exist "' + OldDir + '\folder-plugins-uninstall" (rmdir /s /q "' + OldDir + '\folder-plugins-uninstall"'
+    + ' & reg delete "' + OldUninstallKey + '" /f)'
+    + ForEachOldFolder('rmdir /s /q "' + OldDir + '\plugins\<name>"')
+    + ForEachOldFolder('(if exist "' + OldDir + '\plugins\<name>" exit 1)') + ' & exit 0';
+  if not ExecAsOriginalUser(ExpandConstant('{cmd}'), '/c ' + Cmd, '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
+     or (ResultCode <> 0) then
+    SuppressibleMsgBox(FmtMessage(CustomMessage('OldCopyLeft'), [OldDir + '\plugins']), mbError, MB_OK, IDOK);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+    RemoveOldCopy();
 end;

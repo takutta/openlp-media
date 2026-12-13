@@ -29,11 +29,32 @@ Installing with the installer (Windows)
    installer asks.
 4. Continue from "Enabling the plugins".
 
-If you update OpenLP by replacing its folder, run the installer again.
+The installer also removes an earlier version from the folder
+%APPDATA%\openlp\data\contrib\plugins of the Windows user who started it.
+If it says that the earlier version is still there (for example because
+OpenLP is used by another Windows user), sign in as the user who uses
+OpenLP and delete the folders filesystem_library, media_folder,
+image_folder, presentation_folder and song_folder from that folder (type
+the path in the address bar of File Explorer). Otherwise OpenLP loads every
+plugin twice.
+
+When you update OpenLP (install a new version or replace the portable
+folder), run the installer again, because the update can remove the plugins.
 
 To uninstall, open Windows Settings: Apps > Installed apps >
 "OpenLP Folder Plugins" > Uninstall, or run
 folder-plugins-uninstall\unins000.exe in the OpenLP folder you chose.
+If you are going to uninstall OpenLP, uninstall the plugins first.
+
+The uninstaller only removes the plugins from the folder where they were
+installed. If you have moved or copied a portable OpenLP since, delete the
+plugins in it by hand. In the App\OpenLP folder of the portable OpenLP,
+delete:
+  plugins\media_folder, plugins\image_folder, plugins\presentation_folder
+  and plugins\song_folder
+  _internal\openlp\plugins\filesystem_library, and the media_folder,
+  image_folder, presentation_folder and song_folder folders next to it
+and the folder-plugins-uninstall folder next to App.
 
 
 Installing from the zip

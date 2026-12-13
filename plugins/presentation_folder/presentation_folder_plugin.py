@@ -91,7 +91,9 @@ class PresentationFolderPlugin(Plugin):
         log.info('Presentation Folder Initialising')
         super().initialise()
         for controller in self.controllers.values():
-            if controller.enabled():
+            # PowerPoint starts when the first presentation is opened: starting it here, just after the availability
+            # check closed it, can hang OpenLP and makes the start slower
+            if controller.name != 'Powerpoint' and controller.enabled():
                 try:
                     controller.start_process()
                 except Exception:
@@ -125,7 +127,13 @@ class PresentationFolderPlugin(Plugin):
         presentations = PluginManager.get_plugin_by_name('presentations')
         other = presentations.controllers.get(controller.name) if presentations else None
         if other is not None:
-            controller.check_available = other.is_available
+            def check_available():
+                available = other.is_available()
+                # The check of PowerPoint also finds the COM name that start_process() needs
+                if hasattr(other, 'com_obj_name'):
+                    controller.com_obj_name = other.com_obj_name
+                return available
+            controller.check_available = check_available
         self.controllers[controller.name] = controller
 
     def check_pre_conditions(self):

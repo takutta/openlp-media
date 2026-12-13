@@ -114,6 +114,7 @@ class FileSystemLibraryItem(MediaManagerItem):
                 pass
         self.settings.setValue(self.settings_section + '/root folder', path)
         self.reload()
+        self.list_view.scrollToTop()
 
     @property
     def current_folder(self) -> Optional[Path]:

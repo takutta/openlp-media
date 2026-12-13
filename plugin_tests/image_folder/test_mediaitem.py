@@ -115,6 +115,29 @@ def test_thumbnails_are_created(media_item, image_root, data_path):
     assert not find_item(media_item, image_root / 'b 2.PNG').icon(0).isNull()
 
 
+def test_icons_in_view_are_loaded_first(media_item, image_root):
+    """The images shown in the tree get their thumbnails before the images inside collapsed folders"""
+    media_item.resize(300, 400)
+    media_item.show()
+    media_item.reload()
+
+    assert next(iter(media_item._pending_icons)) == image_root / 'Easter' / 'cross.png'
+    assert media_item._next_pending_icon() == image_root / 'b 2.PNG'
+
+
+def test_root_change_scrolls_to_top(media_item, image_root):
+    """Choosing another folder shows the top of the new tree"""
+    media_item.resize(300, 120)
+    media_item.show()
+    find_item(media_item, image_root / 'Easter').setExpanded(True)
+    media_item.list_view.verticalScrollBar().setValue(media_item.list_view.verticalScrollBar().maximum())
+    assert media_item.list_view.verticalScrollBar().value() > 0
+
+    media_item.root_path = image_root
+
+    assert media_item.list_view.verticalScrollBar().value() == 0
+
+
 def test_delete_item_removes_thumbnail(media_item, image_root):
     """The thumbnail of a removed image is removed too"""
     thumbnail_path = media_item.generate_thumbnail_path(image_root / 'b 2.PNG')

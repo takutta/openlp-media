@@ -33,7 +33,7 @@ from openlp.core.common.applocation import AppLocation
 from openlp.core.common.i18n import translate
 from openlp.core.common.path import create_paths
 from openlp.core.common.registry import Registry
-from openlp.core.lib import ServiceItemContext, build_icon, create_thumb, validate_thumb
+from openlp.core.lib import ServiceItemContext, build_icon, create_thumb
 from openlp.core.lib.serviceitem import ItemCapabilities
 from openlp.core.lib.ui import create_horizontal_adjusting_combo_box, critical_error_message_box
 from openlp.core.ui.icons import UiIcons
@@ -177,7 +177,8 @@ class PresentationFolderMediaItem(FileSystemLibraryItem):
         """
         icon_path = self.icon_file_path(file_path)
         try:
-            if validate_thumb(file_path, icon_path):
+            # The icon gets the presentation's mtime when it is made, so a file copied over it is noticed
+            if icon_path.exists() and icon_path.stat().st_mtime_ns == file_path.stat().st_mtime_ns:
                 return build_icon(icon_path)
         except OSError:
             return UiIcons().delete
@@ -196,7 +197,11 @@ class PresentationFolderMediaItem(FileSystemLibraryItem):
             if preview_path:
                 icon_path = self.icon_file_path(file_path)
                 create_paths(icon_path.parent)
+                delete_file(icon_path)
                 create_thumb(preview_path, icon_path, return_icon=False)
+                if icon_path.exists():
+                    stat = file_path.stat()
+                    os.utime(icon_path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
             doc.close_presentation()
         icon = self._get_icon(file_path)
         iterator = QtWidgets.QTreeWidgetItemIterator(self.list_view)
