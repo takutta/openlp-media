@@ -50,67 +50,51 @@ Point the plugin at a folder. Whatever is in that folder is the library.
 
 ## Installation
 
-Download the latest release from the [Releases](https://github.com/takutta/openlp-media/releases) page.
-Both files come with an install guide in English (`INSTALL.txt`) and Finnish (`ASENNUSOHJE.txt`).
-The installer asks for the language first.
+Download the latest release from the [Releases](https://github.com/takutta/openlp-media/releases) page. The same
+guide comes with it in English (`INSTALL.txt`) and Finnish (`ASENNUSOHJE.txt`).
 
-**Windows installer:** close OpenLP and run `openlp-folder-plugins-<version>-setup.exe`. Choose the folder of
-OpenLP: a portable OpenLP (the folder with `OpenLPPortable.exe`) or an installed one (the folder with `OpenLP.exe`,
-usually `C:\Program Files\OpenLP`). The plugins are installed inside that OpenLP, so a portable OpenLP can be moved
-with them. An OpenLP in Program Files needs administrator rights: choose "Install for all users" when the installer
-asks. Windows may warn that the installer is not signed: choose "More info" and "Run anyway".
-Run the installer again after updating OpenLP, and uninstall the plugins (Windows Settings, Apps) before
-uninstalling OpenLP. The install guide tells how to remove them from a portable OpenLP that has been moved.
+**Windows:**
 
-**Zip, any system:** close OpenLP and copy the five folders in the `plugins` folder of the zip into OpenLP's
-community plugin folder. Create the folder if it doesn't exist.
+1. Close OpenLP.
+2. Run `openlp-folder-plugins-<version>-setup.exe`. If Windows warns "Windows protected your PC", choose
+   **More info → Run anyway**. If OpenLP is in Program Files, choose "Install for all users" at the start of the
+   installation.
+3. Choose the folder of OpenLP: for a portable OpenLP the folder with `OpenLPPortable.exe`; for an installed OpenLP
+   the installer suggests it for you (usually `C:\Program Files\OpenLP`).
+4. Start OpenLP as usual.
+5. Choose **Settings → Manage Plugins** and set the folder plugins you need to **Active**. If you enable
+   Presentation Folder, set the old Presentations plugin to inactive.
+6. Click the first button in the library's toolbar (the folder icon, **Choose folder**) and choose the folder where
+   your files are.
+
+Portable OpenLP: put the library folders in the portable folder next to the `Data` folder, so they go along when you
+move the folder.
+
+**Linux and macOS:** copy the contents of the zip's `plugins` folder into OpenLP's community plugin folder (create it
+if it doesn't exist) and continue from step 4.
 
 | System | Community plugin folder |
 | --- | --- |
-| Windows | `%APPDATA%\openlp\data\contrib\plugins` |
 | Linux | `~/.local/share/openlp/contrib/plugins` |
 | macOS | `~/Library/Application Support/openlp/Data/contrib/plugins` |
 
-OpenLP looks for community plugins in this folder even when it runs in portable mode. On Windows, use either the
-installer or the zip, not both, or OpenLP loads the plugins twice (the installer removes a zip copy of the user who
-runs it).
+**Updating:** close OpenLP and run the new `setup.exe` into the same OpenLP folder; settings and libraries are kept.
+After updating OpenLP itself, run the folder plugins' `setup.exe` again. To update a portable OpenLP, back up `Data`,
+replace the `App` folder and `OpenLPPortable.exe` with the new ones (not `Data`), and run `setup.exe` again.
 
-**Then, in OpenLP:**
-
-1. Open **Settings → Manage Plugins** and set the folder plugins you want to **Active**. New plugins start
-   inactive.
-2. If you use Presentation Folder, set the original Presentations plugin to inactive. Leave the other original
-   plugins installed (active or not), because the folder plugins use their code.
-3. In each new library, click **Choose folder** in the toolbar and pick your folder.
-
-To move your songs, export them from the Songs plugin with **File → Export → Song** into a folder, and choose that
-folder in Song Folder.
+**Uninstalling:** Windows Settings → Apps → Installed apps → "OpenLP Folder Plugins" → Uninstall. Libraries and
+settings are kept. Uninstall the folder plugins before uninstalling OpenLP.
 
 ### Moving an existing library
 
-If you have used the original plugins for a long time, the folders on disk often no longer match the groups in
-OpenLP. `tools/migrate_database.py` (in the zip and in this repository) rebuilds the folders from a portable OpenLP,
-for example one copied from the old computer together with its files. The old folder is not changed.
+To move songs only, export them from the Songs plugin with **File → Export → Song** into the Song Folder's folder.
 
-1. `plan <old> <new>` matches the database rows to the files by their sha256 hash (by name if the hash is missing)
-   and writes three files to the new folder: `plan.csv` (what goes where), `missing.csv` (database rows whose file
-   was not found, also looked for inside `.osz` service files) and `summary.txt`. Nothing is copied yet. You can
-   edit the plan: `copy` only does what `plan.csv` says.
-2. `copy <old> <new>` copies the files:
-   - images, media and presentations go to `Images`, `Media` and `Presentations`, in the database's group
-     structure;
-   - the songs of the database go to `Songs` as OpenLyrics files;
-   - files that are not in a database are sorted by type into `<type>/Unsorted/<original path>`, and service files
-     into `Services`;
-   - identical copies are left out (the shortest path wins), and so are other file types, saved web pages and
-     the folders of installed programs.
-
-   It also copies the rest of `Data` (themes, Bibles, custom slides and so on, but not the old libraries) and sets
-   the folder plugins active with relative library folders, so the new folder is a ready portable OpenLP.
-
-With `--fi` the folders, files and the plan are in Finnish (`Kuvat`, `suunnitelma.csv`…). Use it for both steps.
-
-The script needs OpenLP's source code, so run it in the development environment (see [Development](#development)):
+`tools/migrate_database.py` (in the zip and in this repository) rebuilds a whole old library (images, media,
+presentations and songs) as folders that follow its groups, from a portable OpenLP. The old folder is not changed.
+`plan <old> <new>` writes `plan.csv`, `missing.csv` and `summary.txt` (edit the plan if needed), and `copy <old>
+<new>` does what the plan says and makes the new folder a ready portable OpenLP. `--fi` gives Finnish names (use it
+for both steps). It needs OpenLP's source code, so run it in the development environment (see
+[Development](#development)):
 
 ```sh
 .venv/Scripts/python tools/migrate_database.py plan E:/openlp E:/openlp-new
