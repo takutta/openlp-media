@@ -402,6 +402,10 @@ def make_data(old_data: Path, new_data: Path):
     """Copy the rest of the old data folder and turn the folder plugins on in its settings"""
     from openlp.core.common.enum import PluginStatus
     from openlp.core.common.settings import Settings
+    if 'PySide6' in sys.modules:
+        # Qt 6 cannot read the enums OpenLP 3.1 pickles into OpenLP.ini (PyQt_PyObject) and writes them back as
+        # @Invalid(), which crashes OpenLP 3.1 at start, and it writes non-ASCII text as UTF-8 that 3.1 misreads
+        sys.exit('Run the copy step with OpenLP 3.1 (PyQt5), not OpenLP 4: the settings would be broken.')
     shutil.copytree(old_data, new_data, dirs_exist_ok=True,
                     ignore=lambda folder, names: DATA_SKIPPED if Path(folder) == old_data else [])
     settings = Settings(str(new_data / 'OpenLP.ini'), Settings.IniFormat)
