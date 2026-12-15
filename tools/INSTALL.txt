@@ -1,117 +1,63 @@
 OpenLP Folder Plugins
 =====================
 
-Four new plugins for OpenLP. They show a folder on disk as it is, without
-OpenLP's own database: the folder you choose is the library.
-
-  Media Folder          audio and video files
-  Image Folder          images
-  Presentation Folder   PDF, LibreOffice and PowerPoint files
-  Song Folder           OpenLyrics song files (*.xml)
-
+Four plugins that show a folder on disk as an OpenLP library:
+Media Folder (audio and video), Image Folder, Presentation Folder (PDF,
+PowerPoint, LibreOffice) and Song Folder (OpenLyrics songs).
 Requires OpenLP 3.1.7 or later.
 
 
-Installing with the installer (Windows)
----------------------------------------
+Installing (Windows)
+--------------------
 
 1. Close OpenLP.
 2. Run openlp-folder-plugins-<version>-setup.exe.
-   If Windows shows "Windows protected your PC", choose "More info" and
-   "Run anyway". The warning appears because the installer is not signed.
+   If Windows warns "Windows protected your PC", choose
+   More info > Run anyway.
+   If OpenLP is in Program Files, choose "Install for all users" at the
+   start of the installation.
 3. Choose the folder of OpenLP:
      portable OpenLP:   the folder with OpenLPPortable.exe
-     installed OpenLP:  the folder with OpenLP.exe, usually
-                        C:\Program Files\OpenLP
-   The plugins are installed inside that OpenLP, so a portable OpenLP can be
-   moved or copied to a USB stick with the plugins. An OpenLP in Program Files
-   needs administrator rights: choose "Install for all users" when the
-   installer asks.
-4. Continue from "Enabling the plugins".
+     installed OpenLP:  the installer suggests it for you
+                        (usually C:\Program Files\OpenLP)
+4. Start OpenLP as usual.
+5. Choose Settings > Manage Plugins and set the folder plugins you need
+   to Active. If you enable Presentation Folder, set the old
+   Presentations plugin to inactive.
+6. Click the first button in the library's toolbar (the folder icon,
+   "Choose folder") and choose the folder where your files are.
 
-The installer also removes an earlier version from the folder
-%APPDATA%\openlp\data\contrib\plugins of the Windows user who started it.
-If it says that the earlier version is still there (for example because
-OpenLP is used by another Windows user), sign in as the user who uses
-OpenLP and delete the folders filesystem_library, media_folder,
-image_folder, presentation_folder and song_folder from that folder (type
-the path in the address bar of File Explorer). Otherwise OpenLP loads every
-plugin twice.
+Portable OpenLP: put the library folders in the portable folder next to
+the Data folder, so they go along when you move the folder.
 
-When you update OpenLP (install a new version or replace the portable
-folder), run the installer again, because the update can remove the plugins.
-
-To uninstall, open Windows Settings: Apps > Installed apps >
-"OpenLP Folder Plugins" > Uninstall, or run
-folder-plugins-uninstall\unins000.exe in the OpenLP folder you chose.
-If you are going to uninstall OpenLP, uninstall the plugins first.
-
-The uninstaller only removes the plugins from the folder where they were
-installed. If you have moved or copied a portable OpenLP since, delete the
-plugins in it by hand. In the App\OpenLP folder of the portable OpenLP,
-delete:
-  plugins\media_folder, plugins\image_folder, plugins\presentation_folder
-  and plugins\song_folder
-  _internal\openlp\plugins\filesystem_library, and the media_folder,
-  image_folder, presentation_folder and song_folder folders next to it
-and the folder-plugins-uninstall folder next to App.
+Linux and macOS: copy the contents of the zip's plugins folder into
+OpenLP's contrib/plugins folder (see the GitHub page below) and continue
+from step 4.
 
 
-Installing from the zip
------------------------
+Updating
+--------
 
-1. Close OpenLP.
-2. Open OpenLP's plugin folder. Create it if it doesn't exist.
-     Windows:  %APPDATA%\openlp\data\contrib\plugins
-               (type the path in the address bar of File Explorer)
-     Linux:    ~/.local/share/openlp/contrib/plugins
-     macOS:    ~/Library/Application Support/openlp/Data/contrib/plugins
-3. Copy the contents of the plugins folder in the zip (five folders, such as
-   song_folder) into the plugin folder. The folders go directly into the
-   plugin folder, for example ...\contrib\plugins\song_folder.
-4. Continue from "Enabling the plugins".
+Folder plugins: close OpenLP and run the new setup.exe into the same
+OpenLP folder. Settings and libraries are kept.
 
-To uninstall, delete these five folders.
+OpenLP (portable):
+1. Close OpenLP and back up the Data folder.
+2. Delete the old App folder.
+3. Copy the App folder and OpenLPPortable.exe from the new portable
+   OpenLP in its place. Don't copy the Data folder.
+4. Run the folder plugins' setup.exe again into the same folder.
 
-On Windows, the installer is better: portable OpenLP also looks for plugins
-in the folder above, so from the zip they are installed for the Windows user,
-not inside the portable folder. Don't install both ways at the same time.
+OpenLP (installed): install the new OpenLP, then run the folder plugins'
+setup.exe again.
 
 
-Enabling the plugins
---------------------
+Uninstalling
+------------
 
-1. Start OpenLP.
-2. Choose Settings > Manage Plugins.
-3. Select the plugin you want (for example Song Folder) and tick
-   "Active". New plugins start inactive.
-   If you enable Presentation Folder, set the original Presentations plugin
-   to inactive. The other original plugins (Media, Images, Songs) can be
-   active or not, but don't remove them from OpenLP, because the new plugins
-   use their code.
-4. The new library appears on the left side of OpenLP. Click "Choose folder"
-   in the library's toolbar and pick the folder where your files are.
+Windows Settings > Apps > Installed apps >
+"OpenLP Folder Plugins" > Uninstall. Libraries and settings are kept.
+Uninstall the folder plugins before uninstalling OpenLP.
 
 
-Quick guide
------------
-
-- The library shows the folder as a tree and updates itself when files are
-  added to the folder, for example from File Explorer, OneDrive or Dropbox.
-- Adding copies files into the selected folder, dragging inside the library
-  moves them and deleting moves them to the recycle bin. Nothing is ever
-  overwritten.
-- Adding a folder to the service adds all its files.
-- Song Folder has search, song editing and new songs. An audio file with the
-  same name next to a song (Song.mp3 for Song.xml) plays as background audio.
-- To move your old songs, export them from the Songs plugin:
-  File > Export > Song. Choose the Song Folder's folder as the export folder.
-  The songs are saved as OpenLyrics files.
-- To move a whole old library (images, media, presentations and songs) into
-  folders that follow its groups, see tools/migrate_database.py in the zip
-  and "Moving an existing library" on the web page below. It needs Python
-  and OpenLP's source code.
-
-
-More information and source code: https://github.com/takutta/openlp-media
-License: GNU General Public License, version 3 or later (LICENSE.txt).
+More information: https://github.com/takutta/openlp-media

@@ -1,119 +1,62 @@
-OpenLP:n kansiopluginit
+OpenLP:n kansiomoduulit
 =======================
 
-Neljä uutta pluginia OpenLP:hen. Ne näyttävät levyllä olevan kansion sellaisenaan,
-ilman OpenLP:n omaa tietokantaa: valitsemasi kansio on kirjasto.
-
-  Mediakansio          ääni- ja videotiedostot
-  Kuvakansio           kuvat
-  Presentaatiokansio   PDF-, LibreOffice- ja PowerPoint-tiedostot
-  Laulukansio          OpenLyrics-laulutiedostot (*.xml)
-
-Vaatii OpenLP:n version 3.1.7 tai uudemman.
+Neljä moduulia, jotka näyttävät levyllä olevan kansion OpenLP:n kirjastona:
+Mediakansio (ääni ja video), Kuvakansio, Presentaatiokansio (PDF,
+PowerPoint, LibreOffice) ja Laulukansio (OpenLyrics-laulut).
+Vaatii OpenLP 3.1.7:n tai uudemman.
 
 
-Asennus asennusohjelmalla (Windows)
------------------------------------
+Asennus (Windows)
+-----------------
 
 1. Sulje OpenLP.
-2. Käynnistä openlp-folder-plugins-<versio>-setup.exe.
-   Jos Windows näyttää varoituksen "Windows suojasi tietokonettasi", valitse
-   "Lisätietoja" ja "Suorita silti". Varoitus tulee, koska asennusohjelmaa
-   ei ole allekirjoitettu.
+2. Aja openlp-folder-plugins-<versio>-setup.exe.
+   Jos Windows varoittaa "Windows suojasi tietokonettasi", valitse
+   Lisätietoja > Suorita silti.
+   Jos OpenLP on Program Filesissa, valitse asennuksen alussa
+   "Asenna kaikille käyttäjille".
 3. Valitse OpenLP:n kansio:
-     siirrettävä (portable) OpenLP:  kansio, jossa on OpenLPPortable.exe
-     asennettu OpenLP:               kansio, jossa on OpenLP.exe, yleensä
-                                     C:\Program Files\OpenLP
-   Pluginit asennetaan tämän OpenLP:n sisään, joten portable-OpenLP:n voi
-   siirtää tai kopioida muistitikulle pluginien kanssa. Program Filesissa
-   oleva OpenLP vaatii järjestelmänvalvojan oikeudet: valitse asennus
-   kaikille käyttäjille, kun asennusohjelma kysyy.
-4. Jatka kohdasta "Pluginien käyttöönotto".
+     portable-OpenLP:   kansio, jossa on OpenLPPortable.exe
+     asennettu OpenLP:  asennusohjelma ehdottaa sitä valmiiksi
+                        (yleensä C:\Program Files\OpenLP)
+4. Käynnistä OpenLP tavalliseen tapaan.
+5. Valitse Asetukset > Moduulien hallinta ja laita tarvitsemasi
+   kansiomoduulit Käytössä-tilaan. Jos otat Presentaatiokansion käyttöön,
+   laita vanha Presentaatiot pois käytöstä.
+6. Napsauta kirjaston työkalurivin ensimmäistä painiketta (kansiokuvake,
+   "Valitse kansio") ja valitse kansio, jossa tiedostot ovat.
 
-Asennusohjelma poistaa myös pluginien vanhan version sen käynnistäneen
-Windows-käyttäjän kansiosta %APPDATA%\openlp\data\contrib\plugins. Jos se
-ilmoittaa, että vanha versio on yhä siellä (esimerkiksi koska OpenLP:tä
-käyttää toinen Windows-käyttäjä), kirjaudu sisään käyttäjänä, joka käyttää
-OpenLP:tä, ja poista siitä kansiosta kansiot filesystem_library,
-media_folder, image_folder, presentation_folder ja song_folder (kirjoita
-polku Resurssienhallinnan osoiteriville). Muuten OpenLP lataa jokaisen
-pluginin kahdesti.
+Portable-OpenLP: laita kirjastokansiot portable-kansioon Data-kansion
+viereen, niin ne kulkevat mukana, kun kansion siirtää.
 
-Kun päivität OpenLP:n (asennat uuden version tai korvaat portable-kansion),
-aja asennusohjelma uudelleen, koska päivitys voi poistaa pluginit.
-
-Pluginit voi poistaa Windowsin asetuksista: Sovellukset > Asennetut sovellukset >
-"OpenLP:n kansiopluginit" > Poista, tai ajamalla valitun OpenLP-kansion
-tiedoston folder-plugins-uninstall\unins000.exe. Jos aiot poistaa OpenLP:n,
-poista pluginit ensin.
-
-Poisto-ohjelma poistaa pluginit vain siitä kansiosta, johon ne asennettiin.
-Jos olet sen jälkeen siirtänyt tai kopioinut portable-OpenLP:n, poista sen
-pluginit käsin. Poista portable-OpenLP:n App\OpenLP-kansiosta
-  plugins\media_folder, plugins\image_folder, plugins\presentation_folder
-  ja plugins\song_folder
-  _internal\openlp\plugins\filesystem_library ja sen vierestä kansiot
-  media_folder, image_folder, presentation_folder ja song_folder
-sekä App-kansion vierestä kansio folder-plugins-uninstall.
+Linux ja macOS: kopioi zipin plugins-kansion sisältö OpenLP:n
+contrib/plugins-kansioon (ks. GitHub-sivu alla) ja jatka kohdasta 4.
 
 
-Asennus zip-paketista
----------------------
+Päivitys
+--------
 
-1. Sulje OpenLP.
-2. Avaa OpenLP:n plugin-kansio. Jos kansiota ei ole, luo se.
-     Windows:  %APPDATA%\openlp\data\contrib\plugins
-               (kirjoita polku Resurssienhallinnan osoiteriville)
-     Linux:    ~/.local/share/openlp/contrib/plugins
-     macOS:    ~/Library/Application Support/openlp/Data/contrib/plugins
-3. Kopioi zip-paketin plugins-kansion sisältö (viisi kansiota, esimerkiksi
-   song_folder) plugin-kansioon. Kansiot tulevat suoraan plugin-kansioon,
-   esimerkiksi ...\contrib\plugins\song_folder.
-4. Jatka kohdasta "Pluginien käyttöönotto".
+Kansiomoduulit: sulje OpenLP ja aja uusi setup.exe samaan OpenLP:n
+kansioon. Asetukset ja kirjastot säilyvät.
 
-Pluginit saa pois poistamalla nämä viisi kansiota.
+OpenLP (portable):
+1. Sulje OpenLP ja ota varmuuskopio Data-kansiosta.
+2. Poista vanha App-kansio.
+3. Kopioi uudesta portable-OpenLP:stä tilalle App-kansio ja
+   OpenLPPortable.exe. Älä kopioi Data-kansiota.
+4. Aja kansiomoduulien setup.exe uudelleen samaan kansioon.
 
-Windowsissa asennusohjelma on parempi: myös portable-OpenLP etsii pluginit
-yllä olevasta kansiosta, joten zip-paketista ne asentuvat Windowsin
-käyttäjälle eivätkä portable-kansion sisään. Älä asenna molemmilla tavoilla
-yhtä aikaa.
+OpenLP (asennettu): asenna uusi OpenLP ja aja sitten kansiomoduulien
+setup.exe uudelleen.
 
 
-Pluginien käyttöönotto
-----------------------
+Poisto
+------
 
-1. Käynnistä OpenLP.
-2. Valitse Asetukset > Moduulien hallinta.
-3. Valitse luettelosta haluamasi plugin (esimerkiksi Laulukansio) ja vaihda
-   sen tilaksi "Käytössä". Uudet pluginit ovat aluksi pois käytöstä.
-   Jos otat käyttöön Presentaatiokansion, poista käytöstä vanha
-   Presentaatiot-plugin. Muut vanhat pluginit (Media, Kuvat, Laulut) voivat
-   olla päällä tai pois, mutta älä poista niitä OpenLP:stä, koska uudet
-   pluginit käyttävät niiden koodia.
-4. Uusi kirjasto näkyy OpenLP:n vasemmassa reunassa. Valitse kirjaston
-   työkalupalkista "Valitse kansio" ja valitse kansio, jossa tiedostosi ovat.
+Windowsin asetukset > Sovellukset > Asennetut sovellukset >
+"OpenLP:n kansiopluginit" > Poista. Kirjastot ja asetukset säilyvät.
+Poista kansiomoduulit ennen OpenLP:n poistamista.
 
 
-Käyttö lyhyesti
----------------
-
-- Kirjasto näyttää kansion puuna ja päivittyy itsestään, kun kansioon lisätään
-  tiedostoja esimerkiksi Resurssienhallinnasta, OneDrivestä tai Dropboxista.
-- Lisääminen kopioi tiedostot valittuun kansioon, raahaus kirjaston sisällä
-  siirtää ne ja poisto siirtää ne roskakoriin. Mitään ei ylikirjoiteta.
-- Kansion lisääminen Listaan lisää kaikki sen tiedostot.
-- Laulukansiossa on haku, laulujen muokkaus ja uuden laulun teko. Laulun
-  viereen tallennettu samanniminen äänitiedosto (Laulu.mp3 tiedostolle
-  Laulu.xml) soi taustamusiikkina.
-- Vanhat laulut saa siirrettyä viemällä ne Laulut-pluginista:
-  Tiedosto > Vie tiedostoksi > Laulut. Valitse vientikansioksi Laulukansion
-  kansio. Laulut tallentuvat OpenLyrics-tiedostoina.
-- Koko vanhan kirjaston (kuvat, media, presentaatiot ja laulut) saa
-  siirrettyä kansioihin sen ryhmien mukaan skriptillä
-  tools/migrate_database.py (zipissä, ks. "Moving an existing library"
-  alla olevalla verkkosivulla). Se tarvitsee Pythonin ja OpenLP:n
-  lähdekoodin.
-
-
-Lisätietoja ja lähdekoodi: https://github.com/takutta/openlp-media
-Lisenssi: GNU General Public License, versio 3 tai uudempi (LICENSE.txt).
+Lisätietoja: https://github.com/takutta/openlp-media
