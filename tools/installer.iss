@@ -223,8 +223,10 @@ var
   Cmd: String;
   ResultCode: Integer;
 begin
-  Cmd := 'if exist "' + OldDir + '\folder-plugins-uninstall" (rmdir /s /q "' + OldDir + '\folder-plugins-uninstall"'
-    + ' & reg delete "' + OldUninstallKey + '" /f)'
+  // The outer parentheses are needed: without them a false "if" swallows the rest of the line (cmd parses
+  // everything after it, "&" included, as its command), so a zip install without an uninstaller was left in place.
+  Cmd := '(if exist "' + OldDir + '\folder-plugins-uninstall" (rmdir /s /q "' + OldDir + '\folder-plugins-uninstall"'
+    + ' & reg delete "' + OldUninstallKey + '" /f))'
     + ForEachOldFolder('rmdir /s /q "' + OldDir + '\plugins\<name>"')
     + ForEachOldFolder('(if exist "' + OldDir + '\plugins\<name>" exit 1)') + ' & exit 0';
   if not ExecAsOriginalUser(ExpandConstant('{cmd}'), '/c ' + Cmd, '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
